@@ -119,7 +119,6 @@ export type ApolloEnrichmentPollOutcome = 'pending' | 'resolved' | 'stale';
 @Injectable()
 export class ApolloEnrichmentService {
   private readonly logger = new Logger(ApolloEnrichmentService.name);
-  private readonly backfillAttemptedAtByPersonKey = new Map<string, number>();
 
   constructor(
     private readonly apolloClientService: ApolloClientService,
@@ -787,74 +786,6 @@ export class ApolloEnrichmentService {
     return this.summarizeBatchResults(results);
   }
 
-  async findBackfillCandidatePersonIds({
-    workspaceId,
-    limit,
-    requireBackfillEnabled = true,
-  }: {
-    workspaceId: string;
-    limit: number;
-    requireBackfillEnabled?: boolean;
-  }): Promise<string[]> {
-    if (!this.twentyConfigService.get('APOLLO_ENRICHMENT_ENABLED')) {
-      return [];
-    }
-
-    if (
-      requireBackfillEnabled &&
-      !this.twentyConfigService.get('APOLLO_ENRICHMENT_BACKFILL_ENABLED')
-    ) {
-      return [];
-    }
-
-    const authContext = buildSystemAuthContext(workspaceId);
-
-    return this.globalWorkspaceOrmManager.executeInWorkspaceContext(
-      async () => {
-        const personRepository =
-          await this.globalWorkspaceOrmManager.getRepository(
-            workspaceId,
-            PersonWorkspaceEntity,
-            {
-              shouldBypassPermissionChecks: true,
-            },
-          );
-        const scanLimit = Math.max(limit * 5, limit);
-        const people = await personRepository.find({
-          order: {
-            createdAt: 'DESC',
-          },
-          take: scanLimit,
-        });
-
-        return people
-          .filter((person) =>
-            this.apolloEnrichmentMapperService.shouldEnrichPerson(person),
-          )
-          .filter(
-            (person) =>
-              !this.wasBackfillAttemptedRecently(workspaceId, person.id),
-          )
-          .slice(0, limit)
-          .map((person) => person.id);
-      },
-      authContext,
-    );
-  }
-
-  markBackfillAttempted({
-    workspaceId,
-    personId,
-  }: {
-    workspaceId: string;
-    personId: string;
-  }): void {
-    this.backfillAttemptedAtByPersonKey.set(
-      this.buildBackfillAttemptKey(workspaceId, personId),
-      Date.now(),
-    );
-  }
-
   private async findOrCreateCompanyFromApolloOrganization({
     workspaceId,
     apolloOrganization,
@@ -1102,24 +1033,6 @@ export class ApolloEnrichmentService {
     };
 
     return companyRepository.save(companyToCreate);
-  }
-
-  private wasBackfillAttemptedRecently(
-    workspaceId: string,
-    personId: string,
-  ): boolean {
-    const lastAttemptedAt = this.backfillAttemptedAtByPersonKey.get(
-      this.buildBackfillAttemptKey(workspaceId, personId),
-    );
-
-    if (!isDefined(lastAttemptedAt)) {
-      return false;
-    }
-
-    const retryCooldownMs =
-      this.twentyConfigService.get('APOLLO_ENRICHMENT_RETRY_SECONDS') * 1000;
-
-    return Date.now() - lastAttemptedAt < retryCooldownMs;
   }
 
   private getPhoneEnrichmentLock({
@@ -2122,10 +2035,6 @@ export class ApolloEnrichmentService {
       !address?.addressLat &&
       !address?.addressLng
     );
-  }
-
-  private buildBackfillAttemptKey(workspaceId: string, personId: string) {
-    return `${workspaceId}:${personId}`;
   }
 
   private buildSystemActor(): ActorMetadata {

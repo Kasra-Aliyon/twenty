@@ -49,7 +49,6 @@ import { WorkspaceManagerModule } from 'src/engine/workspace-manager/workspace-m
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { WorkspaceVersionModule } from 'src/engine/workspace-manager/workspace-version/workspace-version.module';
 import { CalendarEventImportManagerModule } from 'src/modules/calendar/calendar-event-import-manager/calendar-event-import-manager.module';
-import { ApolloEnrichmentModule } from 'src/modules/apollo-enrichment/apollo-enrichment.module';
 import { MessagingImportManagerModule } from 'src/modules/messaging/message-import-manager/messaging-import-manager.module';
 import { LinkedinModule } from 'src/modules/linkedin/linkedin.module';
 import { SequenceModule } from 'src/modules/sequence/sequence.module';
@@ -64,7 +63,6 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     // Cron command dependencies
     MessagingImportManagerModule,
     CalendarEventImportManagerModule,
-    ApolloEnrichmentModule,
     LinkedinModule,
     SequenceModule,
     AutomatedTriggerModule,
