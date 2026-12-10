@@ -87,7 +87,7 @@ export const registerPeopleTools = (
     {
       title: 'Create a person',
       description:
-        'Creates a person with normalized Twenty composite name, email, phone, and LinkedIn fields.',
+        'Creates a person with the supplied name, email, phone, and LinkedIn fields. Apollo enrichment requires a separate explicit request.',
       inputSchema: personFieldsSchema
         .extend({
           first_name: z.string().default(''),

@@ -124,7 +124,7 @@ export const registerRecordTools = (
     {
       title: 'Create a Twenty record',
       description:
-        'Creates one record for any live object except sequence engine objects, which require dedicated sequence tools. Field names, values, and enums are validated against cached live metadata first.',
+        'Creates one record for any live object except sequence engine objects, which require dedicated sequence tools. Field names, values, and enums are validated against cached live metadata first. Apollo enrichment requires a separate explicit request.',
       inputSchema: z.object({
         object: objectSlugSchema,
         data: recordDataSchema,
@@ -227,7 +227,7 @@ export const registerRecordTools = (
     {
       title: 'Batch-create Twenty records',
       description:
-        'Creates up to 100 records of one standard or custom object except sequence engine objects, which require dedicated sequence tools. This is a bulk mutation; confirm the intended set before calling.',
+        'Creates up to 100 records of one standard or custom object except sequence engine objects, which require dedicated sequence tools. This is a bulk mutation; confirm the intended set before calling. Apollo enrichment requires a separate explicit request.',
       inputSchema: z.object({
         object: objectSlugSchema,
         data: z.array(recordDataSchema).min(1).max(100),

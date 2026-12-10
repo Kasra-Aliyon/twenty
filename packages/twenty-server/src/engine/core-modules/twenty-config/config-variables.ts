@@ -283,15 +283,6 @@ export class ConfigVariables {
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.APOLLO_ENRICHMENT,
-    description:
-      'Allow automatic Apollo enrichment on person changes and scheduled backfills',
-    type: ConfigVariableType.BOOLEAN,
-  })
-  @IsOptional()
-  APOLLO_AUTOMATIC_ENRICHMENT_ENABLED = false;
-
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.APOLLO_ENRICHMENT,
     description: 'Apollo API key used for enrichment requests',
     type: ConfigVariableType.STRING,
     isSensitive: true,
@@ -322,7 +313,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.APOLLO_ENRICHMENT,
     description:
-      'Request personal email reveal from automatic Apollo enrichment',
+      'Request personal email reveal for legacy manual Apollo backfills',
     type: ConfigVariableType.BOOLEAN,
   })
   @IsOptional()
@@ -330,46 +321,12 @@ export class ConfigVariables {
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.APOLLO_ENRICHMENT,
-    description: 'Request phone number reveal from automatic Apollo enrichment',
+    description:
+      'Request phone number reveal for legacy manual Apollo backfills',
     type: ConfigVariableType.BOOLEAN,
   })
   @IsOptional()
   APOLLO_REVEAL_PHONE_NUMBER = false;
-
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.APOLLO_ENRICHMENT,
-    description: 'Enable or disable scheduled Apollo enrichment backfill',
-    type: ConfigVariableType.BOOLEAN,
-  })
-  @IsOptional()
-  APOLLO_ENRICHMENT_BACKFILL_ENABLED = false;
-
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.APOLLO_ENRICHMENT,
-    description: 'Maximum Apollo enrichment backfill candidates per workspace',
-    type: ConfigVariableType.NUMBER,
-  })
-  @CastToPositiveNumber()
-  @IsOptional()
-  APOLLO_ENRICHMENT_BACKFILL_LIMIT = 50;
-
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.APOLLO_ENRICHMENT,
-    description: 'Cron pattern for Apollo enrichment backfill',
-    type: ConfigVariableType.STRING,
-  })
-  @IsOptional()
-  APOLLO_ENRICHMENT_BACKFILL_CRON_PATTERN = '*/10 * * * *';
-
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.APOLLO_ENRICHMENT,
-    description:
-      'Cooldown in seconds before a person can be retried by Apollo enrichment backfill',
-    type: ConfigVariableType.NUMBER,
-  })
-  @CastToPositiveNumber()
-  @IsOptional()
-  APOLLO_ENRICHMENT_RETRY_SECONDS = 3600;
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.MICROSOFT_AUTH,

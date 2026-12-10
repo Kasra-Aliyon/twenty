@@ -112,60 +112,6 @@ export class ApolloEnrichmentMapperService {
     );
   }
 
-  shouldEnrichAfterUpdate({
-    before,
-    after,
-    changedFields,
-  }: {
-    before: Pick<
-      PersonWorkspaceEntity,
-      | 'name'
-      | 'emails'
-      | 'phones'
-      | 'linkedinLink'
-      | 'companyId'
-      | 'createdBy'
-      | 'deletedAt'
-      | 'address'
-      | 'timeZone'
-    >;
-    after: Pick<
-      PersonWorkspaceEntity,
-      | 'name'
-      | 'emails'
-      | 'phones'
-      | 'linkedinLink'
-      | 'companyId'
-      | 'createdBy'
-      | 'deletedAt'
-      | 'address'
-      | 'timeZone'
-    >;
-    changedFields: string[];
-  }): boolean {
-    if (!this.shouldEnrichPerson(after)) {
-      return false;
-    }
-
-    if (
-      changedFields.includes('linkedinLink') &&
-      !hasText(before.linkedinLink?.primaryLinkUrl) &&
-      hasText(after.linkedinLink?.primaryLinkUrl)
-    ) {
-      return true;
-    }
-
-    if (
-      changedFields.includes('deletedAt') &&
-      before.deletedAt !== null &&
-      after.deletedAt === null
-    ) {
-      return true;
-    }
-
-    return false;
-  }
-
   buildPersonMatchInput(
     person: Pick<PersonWorkspaceEntity, 'name' | 'emails' | 'linkedinLink'>,
   ): ApolloPersonMatchInput | undefined {

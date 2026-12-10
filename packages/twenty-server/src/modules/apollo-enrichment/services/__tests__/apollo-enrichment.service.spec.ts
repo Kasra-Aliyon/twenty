@@ -97,9 +97,6 @@ describe('ApolloEnrichmentService', () => {
     APOLLO_PHONE_ENRICHMENT_WEBHOOK_BASE_URL: 'https://hooks.example.com',
     APOLLO_REVEAL_PERSONAL_EMAILS: false,
     APOLLO_REVEAL_PHONE_NUMBER: false,
-    APOLLO_ENRICHMENT_BACKFILL_ENABLED: true,
-    APOLLO_ENRICHMENT_BACKFILL_LIMIT: 50,
-    APOLLO_ENRICHMENT_RETRY_SECONDS: 3600,
     SERVER_URL: 'https://twenty.example.com',
   };
   const twentyConfigService = {
@@ -173,7 +170,6 @@ describe('ApolloEnrichmentService', () => {
     renewLockWithToken.mockResolvedValue(true);
     releaseLockWithToken.mockResolvedValue(true);
     configValues.APOLLO_ENRICHMENT_ENABLED = true;
-    configValues.APOLLO_ENRICHMENT_BACKFILL_ENABLED = true;
     configValues.APOLLO_REVEAL_PERSONAL_EMAILS = false;
     configValues.APOLLO_REVEAL_PHONE_NUMBER = false;
     configValues.APOLLO_PHONE_ENRICHMENT_WEBHOOK_BASE_URL =
@@ -1595,29 +1591,5 @@ describe('ApolloEnrichmentService', () => {
       companyId: 'company-id',
     });
     expect(companyRepository.save).not.toHaveBeenCalled();
-  });
-
-  it('finds backfill candidates and honors retry cooldown', async () => {
-    personRepository.find.mockResolvedValue([
-      buildPerson({ id: 'candidate-id' }),
-    ]);
-
-    const firstResult = await service.findBackfillCandidatePersonIds({
-      workspaceId,
-      limit: 10,
-    });
-
-    service.markBackfillAttempted({
-      workspaceId,
-      personId: 'candidate-id',
-    });
-
-    const secondResult = await service.findBackfillCandidatePersonIds({
-      workspaceId,
-      limit: 10,
-    });
-
-    expect(firstResult).toEqual(['candidate-id']);
-    expect(secondResult).toEqual([]);
   });
 });
